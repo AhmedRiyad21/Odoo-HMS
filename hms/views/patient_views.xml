@@ -1,0 +1,94 @@
+<odoo>
+    <record id="hms_patient_tree" model="ir.ui.view">
+        <field name="name">hms.patient.tree</field>
+        <field name="model">hms.patient</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="first_name"/>
+                <field name="last_name"/>
+                <field name="email"/> <field name="department_id"/>
+                <field name="department_capacity"/>
+                <field name="state"/>
+                <field name="age"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="hms_patient_form" model="ir.ui.view">
+        <field name="name">hms.patient.form</field>
+        <field name="model">hms.patient</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="first_name"/>
+                            <field name="last_name"/>
+                            <field name="email"/> <field name="birth_date"/>
+                            <field name="age"/>
+                            <field name="blood_type"/>
+                            <field name="state"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="department_capacity"/>
+                            
+                            <field name="doctor_ids" 
+                                   attrs="{'readonly': [('department_id', '=', False)]}" 
+                                   widget="many2many_tags"
+                                   groups="hms.group_hms_manager"/>
+                            
+                            <field name="pcr"/>
+                            <field name="cr_ratio" attrs="{'required': [('pcr', '=', True)]}"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <field name="image" widget="image"/>
+                        <field name="address"/>
+                    </group>
+
+                    <notebook>
+                        <page string="History" attrs="{'invisible': [('age', '&lt;', 50)]}">
+                            <field name="history"/>
+                        </page>
+
+                        <page string="Logs">
+                            <field name="log_ids" readonly="1">
+                                <tree>
+                                    <field name="created_by"/>
+                                    <field name="log_date"/>
+                                    <field name="description"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hms_patient" model="ir.actions.act_window">
+        <field name="name">Patients</field>
+        <field name="res_model">hms.patient</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_hms_root" name="HMS"/>
+
+    <menuitem id="menu_hms_patient"
+              name="Patients"
+              parent="menu_hms_root"
+              action="action_hms_patient"/>
+
+    <menuitem id="menu_hms_department"
+              name="Departments"
+              parent="menu_hms_root"
+              action="action_hms_department"/>
+
+    <menuitem id="menu_hms_doctor"
+              name="Doctors"
+              parent="menu_hms_root"
+              action="action_hms_doctor"
+              groups="hms.group_hms_manager"/>
+</odoo>
